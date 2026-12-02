@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / py${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        python: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Install runtime dependency
+        run: python -m pip install -r source/requirements.txt
+
+      - name: Byte-compile
+        run: python -m compileall -q source/patcher
+
+      - name: Unit tests (offline only)
+        shell: bash
+        run: |
+          python test-agy/test_discovery_patch.py
+          python test-agy/test_local_paths.py
+          python test-agy/test_automation_cli.py

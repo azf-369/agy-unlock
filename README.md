@@ -320,7 +320,7 @@ Trajectory ID: d3ee4302-4213-40f9-9ac5-42e83e38a5ce
 > **Примечание:** Если вы запускаете патчер из папки, где лежит какой-либо другой `main.js` (например, от другого проекта), переместите скрипт в другую директорию или явно укажите путь к Antigravity IDE через аргумент командной строки:
 >
 > ```bash
-> python main.py "C:\Users\<username>\AppData\Local\Programs\Antigravity IDE"
+> python main.py "%LOCALAPPDATA%\Programs\Antigravity IDE"
 > ```
 
 ## 📚 Дополнительная информация по ошибкам
