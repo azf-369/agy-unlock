@@ -18,3 +18,6 @@ dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# personal, machine-specific config (never committed)
+config.local.*

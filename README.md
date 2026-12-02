@@ -376,9 +376,9 @@ python main.py
 Запуск с указанием пути (для Antigravity IDE, Antigravity 2.0 или Antigravity CLI):
 ```bash
 # Windows
-python main.py "C:\\Users\\<username>\\AppData\\Local\\Programs\\Antigravity IDE"
-python main.py "C:\\Users\\<username>\\AppData\\Local\\Programs\\Antigravity\\resources\\bin\\language_server.exe"
-python main.py "C:\\Users\\<username>\\AppData\\Local\\agy\\bin\\agy.exe"
+python main.py "%LOCALAPPDATA%\\Programs\\Antigravity IDE"
+python main.py "%LOCALAPPDATA%\\Programs\\Antigravity\\resources\\bin\\language_server.exe"
+python main.py "%LOCALAPPDATA%\\agy\\bin\\agy.exe"
 
 # Linux
 python main.py /usr/share/antigravity-ide
@@ -556,11 +556,32 @@ python source/patcher/automation.py patch   --target agy --yes
 python source/patcher/automation.py restore --target agy --yes
 
 python source/patcher/automation.py status  --target ide
-python source/patcher/automation.py patch   --target ide --path "D:\Software\Antigravity IDE" --yes
+python source/patcher/automation.py patch   --target ide --path "%LOCALAPPDATA%\Programs\Antigravity IDE" --yes
 python source/patcher/automation.py restore --target ide --yes
 ```
 
 `--yes` включает `assume_yes` в `do_patch_agy` / `do_restore_agy` и `do_patch` / `do_restore` (IDE): подтверждения считаются согласием, поведение интерактивного меню не меняется. Desktop/Manager в `automation.py` намеренно не включён — его патч остаётся только в интерактивном меню.
+
+### Machine-specific configuration (none required)
+
+Discovery is automatic and platform-aware: this repository contains **no
+absolute paths, usernames, accounts or tokens**. If an installation lives
+outside the standard locations, pass the path explicitly instead of editing
+the source:
+
+```bash
+python source/patcher/automation.py status --target ide --path "<ANTIGRAVITY_IDE_DIR>"
+python source/main.py "<ANTIGRAVITY_IDE_DIR>"      # interactive menu, same effect
+```
+
+Everything machine-local stays *outside* the repository:
+
+* the Go backend reads `HTTP_PROXY` / `HTTPS_PROXY` / `ALL_PROXY` / `NO_PROXY`
+  from the environment (it never reads the Windows system proxy);
+* credentials remain in the OS keyring (Windows Credential Manager entry
+  `gemini:antigravity`), never in this repository;
+* a personal config file, if you need one, must be named `config.local.*`
+  and is ignored by `.gitignore`.
 
 ### Патч для расширения Google Antigravity (VS Code)
 

@@ -9,7 +9,7 @@ Desktop/Manager (`language_server`) сюда сознательно НЕ вкл�
 Примеры:
     python source/patcher/automation.py status  --target agy
     python source/patcher/automation.py patch   --target agy --yes
-    python source/patcher/automation.py restore --target ide --path "D:\\...\\Antigravity IDE" --yes
+    python source/patcher/automation.py restore --target ide --path "%LOCALAPPDATA%\\Programs\\Antigravity IDE" --yes
 """
 import argparse
 import json

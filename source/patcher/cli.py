@@ -97,7 +97,7 @@ def pause(prompt="  Press Enter to return to menu..."):
 def print_launch_examples():
     script_name = os.path.basename(sys.argv[0]) or "main.py"
     cmd = script_name if getattr(sys, "frozen", False) else f"python {script_name}"
-    windows_example = f'{cmd} "C:\\Path\\To\\Antigravity IDE"'
+    windows_example = f'{cmd} "%LOCALAPPDATA%\\Programs\\Antigravity IDE"'
     macos_example = f'{cmd} "/Applications/Antigravity IDE.app"'
     linux_example = f'{cmd} "/usr/share/antigravity-ide"'
 
@@ -108,7 +108,7 @@ def print_launch_examples():
 
 
 def print_path_examples():
-    windows_path = r"C:\Users\Name\AppData\Local\Programs\Antigravity IDE"
+    windows_path = r"%LOCALAPPDATA%\Programs\Antigravity IDE"
     macos_path = "/Applications/Antigravity IDE.app"
     linux_path = "/usr/share/antigravity-ide"
 
