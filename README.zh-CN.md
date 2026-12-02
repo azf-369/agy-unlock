@@ -8,7 +8,6 @@
 
 > 非官方 fork，与 AvenCores、Google 均无隶属关系，也未获其背书。
 > “Antigravity”“agy” 是 Google 的产品名称，此处仅作描述性引用。
-> 仓库名称为暂定，后续可能调整。
 
 通过修补 `agy` 二进制中的两处资格校验，让 **Antigravity CLI（`agy`）**
 在应用提示“账号不符合资格”的环境中可用。基于
@@ -41,7 +40,7 @@ export HTTPS_PROXY=http://127.0.0.1:<端口>
 ## 快速开始
 
 ```bash
-git clone <仓库地址> agy-unlock
+git clone https://github.com/azf-369/agy-unlock.git agy-unlock
 cd agy-unlock
 python -m pip install -r source/requirements.txt
 

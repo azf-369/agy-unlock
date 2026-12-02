@@ -8,7 +8,6 @@
 
 > Unofficial fork. Not affiliated with, endorsed by, or sponsored by AvenCores
 > or Google. "Antigravity" and "agy" are Google product names used descriptively.
-> The repository name is provisional and may change.
 
 Makes the **Antigravity CLI (`agy`)** work where the app reports the account as
 ineligible, by patching two eligibility checks in the `agy` binary. Based on
@@ -43,7 +42,7 @@ export HTTPS_PROXY=http://127.0.0.1:<port>
 ## Quick start
 
 ```bash
-git clone <repository-url> agy-unlock
+git clone https://github.com/azf-369/agy-unlock.git agy-unlock
 cd agy-unlock
 python -m pip install -r source/requirements.txt
 

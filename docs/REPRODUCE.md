@@ -18,7 +18,7 @@ does need them.
 ## 2. Clone and install
 
 ```bash
-git clone <this-repository-url> agy-unlock
+git clone https://github.com/azf-369/agy-unlock.git agy-unlock
 cd agy-unlock
 python -m pip install -r source/requirements.txt
 ```
