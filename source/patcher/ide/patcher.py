@@ -122,7 +122,11 @@ def warn_about_unsafe_backup(main_js_path, installed_version_str=None, current_c
     return True, True
 
 
-def do_patch(main_js_path, show_search_line=False):
+def do_patch(main_js_path, show_search_line=False, assume_yes=False):
+    """Патч main.js Antigravity IDE.
+
+    assume_yes=True — неинтерактивный режим (автоматизация/тесты): все
+    подтверждения считаются согласием. Поведение по умолчанию не меняется."""
     from patcher.cli import confirmed
     from patcher.utils.captcha import confirm_with_captcha
 
@@ -138,15 +142,15 @@ def do_patch(main_js_path, show_search_line=False):
         err(f"Unsupported version: {ver_str}")
         err(f"Minimum required: {MIN_AG_VERSION}")
         hint("Please update Antigravity IDE and try again.")
-        if not confirmed("Proceed anyway?"):
+        if not (assume_yes or confirmed("Proceed anyway?")):
             return
     elif ver_status == VersionStatus.NOT_FOUND:
         warn("Could not detect Antigravity IDE version (registry key not found).")
-        if not confirmed("Proceed without version check?"):
+        if not (assume_yes or confirmed("Proceed without version check?")):
             return
     elif ver_status == VersionStatus.PARSE_ERROR:
         warn(f"Could not parse version string: {ver_str}")
-        if not confirmed("Proceed anyway?"):
+        if not (assume_yes or confirmed("Proceed anyway?")):
             return
     # VersionStatus.OK — продолжаем без вопросов
 
@@ -161,7 +165,7 @@ def do_patch(main_js_path, show_search_line=False):
 
     if current_is_patched:
         hint("File appears already patched.")
-        if not confirm_with_captcha("Apply main.js patches anyway?"):
+        if not (assume_yes or confirm_with_captcha("Apply main.js patches anyway?")):
             return
 
     # --- БЭКАП ---
@@ -247,7 +251,7 @@ def do_patch(main_js_path, show_search_line=False):
                     time.sleep(0.5)
                     continue
                 warn(f"Permission denied (file locked): {e}")
-                if confirmed("Would you like to automatically close running Antigravity processes and retry?"):
+                if assume_yes or confirmed("Would you like to automatically close running Antigravity processes and retry?"):
                     terminate_processes(["Antigravity", "Antigravity IDE", "antigravity", "antigravity-ide"])
                     time.sleep(1.5)
                     continue
@@ -291,7 +295,8 @@ def do_patch(main_js_path, show_search_line=False):
     hint("Restart Antigravity IDE and sign in.")
 
 
-def do_restore(main_js_path, show_search_line=False):
+def do_restore(main_js_path, show_search_line=False, assume_yes=False):
+    """Восстановление main.js из .bak. assume_yes — неинтерактивный режим."""
     from patcher.cli import confirmed
 
     current_content = None
@@ -322,18 +327,18 @@ def do_restore(main_js_path, show_search_line=False):
     backup_size = file_size(backup_path)
     if backup_size <= 2048:
         err("Backup looks too small — may be corrupted!")
-        if not confirmed("Restore anyway?"):
+        if not (assume_yes or confirmed("Restore anyway?")):
             hint("Restore cancelled.")
             return
 
     if is_already_patched(data):
         warn("Backup itself appears to be patched!")
-        if not confirmed("Restore this patched backup?"):
+        if not (assume_yes or confirmed("Restore this patched backup?")):
             hint("Restore cancelled.")
             return
 
     restore_question = "Restore this backup anyway?" if backup_has_warnings else "Restore backup?"
-    if not confirmed(restore_question):
+    if not (assume_yes or confirmed(restore_question)):
         hint("Restore cancelled.")
         return
 
