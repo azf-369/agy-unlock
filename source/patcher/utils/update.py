@@ -8,7 +8,7 @@ from patcher.constants import VERSION, COLOR_CYAN, COLOR_GREEN, COLOR_YELLOW, CO
 from patcher.utils.console import color, link, info, ok, warn, err, hint, _frame_border, _frame_row
 
 
-GITHUB_REPO = "AvenCores/open-antigravity-patcher"
+GITHUB_REPO = "azf-369/agy-unlock"
 RELEASES_URL = f"https://github.com/{GITHUB_REPO}/releases"
 ISSUES_URL = f"https://github.com/{GITHUB_REPO}/issues"
 API_URL = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
@@ -76,7 +76,7 @@ def _fetch_latest_release(timeout=5):
     """Fetch latest release info from GitHub API. Returns (tag, html_url) or (None, None)."""
     req = urllib.request.Request(API_URL, headers={
         "Accept": "application/vnd.github.v3+json",
-        "User-Agent": f"OpenAGPatcher/{VERSION}",
+        "User-Agent": f"agy-unlock/{VERSION}",
     })
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:

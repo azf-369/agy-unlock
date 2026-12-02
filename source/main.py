@@ -46,7 +46,7 @@ if __name__ == "__main__":
         if _sys.platform == "darwin":
             print("  [i] macOS blocked writing inside Antigravity.app.")
             print("  [i] Close Antigravity and re-run with sudo:")
-            print("        sudo python main.py   (or sudo ./Open_AG_Patcher)")
+            print("        sudo python main.py   (or sudo ./agy-unlock)")
             print("  [i] If it still says 'Operation not permitted', check flags:")
             print("        ls -lO /Applications/Antigravity.app/Contents/resources/bin/language_server")
         else:
@@ -54,5 +54,5 @@ if __name__ == "__main__":
         sys.exit(1)
     except Exception as e:
         print(f"\n  [!] Unexpected error: {e}")
-        print("  [i] Please report it: https://github.com/AvenCores/open-antigravity-unlock/issues")
+        print("  [i] Please report it: https://github.com/azf-369/agy-unlock/issues")
         sys.exit(1)

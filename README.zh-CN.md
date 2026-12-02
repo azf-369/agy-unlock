@@ -2,7 +2,7 @@
 > CLI 1.5.x 第二处资格校验的补丁、非交互入口、测试与文档。
 > 详见 [`NOTICE`](NOTICE) 与 [`CHANGELOG.md`](CHANGELOG.md)。
 
-# Antigravity-Unlock
+# agy-unlock
 
 [English](README.md) · **简体中文**
 
@@ -41,8 +41,8 @@ export HTTPS_PROXY=http://127.0.0.1:<端口>
 ## 快速开始
 
 ```bash
-git clone <仓库地址>
-cd <仓库目录>
+git clone <仓库地址> agy-unlock
+cd agy-unlock
 python -m pip install -r source/requirements.txt
 
 # 1. 只读：目标在哪里、是否已补丁

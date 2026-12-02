@@ -21,7 +21,7 @@ import tempfile
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PACKAGE = "antigravity-unlock"
+PACKAGE = "agy-unlock"
 
 
 def run(cmd, cwd=None):

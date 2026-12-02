@@ -18,8 +18,8 @@ does need them.
 ## 2. Clone and install
 
 ```bash
-git clone <this-repository-url> antigravity-unlock
-cd antigravity-unlock
+git clone <this-repository-url> agy-unlock
+cd agy-unlock
 python -m pip install -r source/requirements.txt
 ```
 

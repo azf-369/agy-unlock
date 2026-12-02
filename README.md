@@ -2,7 +2,7 @@
 > the CLI 1.5.x auth gate, the non-interactive entry, tests and docs.
 > See [`NOTICE`](NOTICE) and [`CHANGELOG.md`](CHANGELOG.md).
 
-# Antigravity-Unlock
+# agy-unlock
 
 **English** · [简体中文](README.zh-CN.md)
 
@@ -43,8 +43,8 @@ export HTTPS_PROXY=http://127.0.0.1:<port>
 ## Quick start
 
 ```bash
-git clone <repository-url>
-cd <repository>
+git clone <repository-url> agy-unlock
+cd agy-unlock
 python -m pip install -r source/requirements.txt
 
 # 1. read-only: where is agy and is it patched?

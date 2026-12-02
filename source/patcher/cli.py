@@ -320,7 +320,7 @@ def show_about():
     print_banner()
     print_menu_section("ABOUT OPEN AG PATCHER")
     print()
-    print(f"  {color('Open AG Patcher', COLOR_BOLD, COLOR_CYAN)} v{VERSION}")
+    print(f"  {color('agy-unlock', COLOR_BOLD, COLOR_CYAN)} v{VERSION}")
     print("  Open-source region lock bypass tool for Antigravity products:")
     print("  Antigravity IDE, Antigravity 2.0 (language_server), and Antigravity CLI (agy).")
     print("  Allows using Antigravity without VPN or changing Google account region.")
@@ -632,7 +632,7 @@ def run_cli():
                               vscode_agy_path=vscode_agy_path, show_search_line=searched)
             print()
             if confirmed("Open GitHub repository in browser?"):
-                url = "https://github.com/AvenCores/open-antigravity-unlock"
+                url = "https://github.com/azf-369/agy-unlock"
                 webbrowser.open(url)
                 ok(f"Opening: {color(url, COLOR_CYAN)}")
             else:

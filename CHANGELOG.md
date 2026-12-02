@@ -28,6 +28,11 @@ under GPL-3.0 (see LICENSE and NOTICE).
 - `README.md`: documented the 1.5.x second check, the shared CLI/IDE binary and
   the non-interactive entry.
 
+### Renamed
+- Project/repository renamed to `agy-unlock`: README titles, clone examples,
+  update source (`GITHUB_REPO`), package/archive name, CLI banner and PyInstaller
+  metadata. Upstream attribution URLs are unchanged.
+
 ### Documentation
 - `docs/VERSIONS.md` — tested versions and gate signatures.
 - `docs/TROUBLESHOOTING.md` — failure modes (update overwrite, gate mismatch,
