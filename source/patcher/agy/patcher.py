@@ -98,6 +98,24 @@ class MultiGate:
         return matches
 
 
+class OptionalGate:
+    """Гейт, появившийся только в новых сборках: отсутствие сигнатуры —
+    не ошибка («нечего патчить»), а не «unsupported version».
+
+    Нужен, чтобы новый гейт не ломал патч старых версий: CLI_GATE и прочие
+    обязательные гейты продолжают требовать совпадения как раньше."""
+
+    def __init__(self, *gates, desc=""):
+        self._inner = MultiGate(*gates, desc=desc)
+        self.desc = desc
+
+    def resolve_all(self, data):
+        try:
+            return self._inner.resolve_all(data)
+        except LookupError:
+            return []
+
+
 # ---------------------------------------------------------------------------
 # Gate 1: CLI eligibility screen (единственный гейт начальной проверки).
 # x64:
@@ -171,8 +189,29 @@ CLI_GATE = MultiGate(
     desc="eligibility screen off",
 )
 
+# CLI 1.5.x (x64): вторая проверка — уже не экран, а вердикт в обработчике
+# результата авторизации (server_oauth.go, лог "Account ineligible: %s").
+# Форма отличается от CLI_GATE_X64: результат проверки приходит в rcx, а не в rax:
+#   test rax,rax ; jne other
+#   test rcx,rcx ; je ok
+#   cmp byte[rcx+8],0 ; jne ok
+#   <сборка ошибки "Account ineligible">
+# Меняем cmp на test rcx,rcx; nop: rcx здесь гарантированно не NULL (иначе
+# сработал бы предыдущий je), поэтому ZF=0 и jne уводит в ok.
+# Сигнатура уникальна в 1.5.21 x64 (проверено на оригинале и на патче).
+CLI_GATE_X64_AUTH = Gate(
+    rb"\x48\x85\xc0\x0f\x85....\x48\x85\xc9\x0f\x84....\x80\x79\x08\x00\x0f\x85....",
+    rb"\x48\x85\xc0\x0f\x85....\x48\x85\xc9\x0f\x84....\x48\x85\xc9\x90\x0f\x85....",
+    b"\x48\x85\xc9\x90",
+    offset=18,
+    desc="auth eligibility off (x64, rcx)",
+)
+
+CLI_GATE_AUTH = OptionalGate(CLI_GATE_X64_AUTH, desc="auth eligibility off")
+
 ALL_GATES = [
     (CLI_GATE, "eligibility screen off"),
+    (CLI_GATE_AUTH, "auth eligibility off"),
 ]
 
 
@@ -308,7 +347,11 @@ def _copy_to_user_bin(path):
         warn(f"Could not copy file to {dest_path}: {e}")
 
 
-def do_patch_agy(path):
+def do_patch_agy(path, assume_yes=False):
+    """Патч бинаря agy.
+
+    assume_yes=True — неинтерактивный режим (автоматизация/тесты): все
+    подтверждения считаются согласием. Поведение по умолчанию не меняется."""
     from patcher.cli import confirmed
     from patcher.utils.captcha import confirm_with_captcha
 
@@ -328,7 +371,7 @@ def do_patch_agy(path):
         if is_locked(path):
             if attempt == 0:
                 warn("Binary is locked (Antigravity CLI is running).")
-                if confirmed("Would you like to automatically close running agy processes and retry?"):
+                if assume_yes or confirmed("Would you like to automatically close running agy processes and retry?"):
                     terminate_processes(["agy"])
                     import time
                     time.sleep(1.5)
@@ -355,7 +398,7 @@ def do_patch_agy(path):
                                 patches.append((off, g))
                 if all_patched:
                     hint("agy already patched (all gates).")
-                    if not confirm_with_captcha("Apply patch anyway?"):
+                    if not (assume_yes or confirm_with_captcha("Apply patch anyway?")):
                         return
                     # re-patch: перезаписываем все гейты
                     patches = []
@@ -416,7 +459,7 @@ def do_patch_agy(path):
                     time.sleep(0.5)
                     continue
                 warn(f"Permission denied (file locked): {e}")
-                if confirmed("Would you like to automatically close running agy processes and retry?"):
+                if assume_yes or confirmed("Would you like to automatically close running agy processes and retry?"):
                     terminate_processes(["agy"])
                     import time
                     time.sleep(1.5)
@@ -465,7 +508,8 @@ def do_patch_agy(path):
     hint("Restart Antigravity CLI for the change to take effect.")
 
 
-def do_restore_agy(path):
+def do_restore_agy(path, assume_yes=False):
+    """Восстановление agy из .agybak. assume_yes — неинтерактивный режим."""
     from patcher.cli import confirmed
 
     if not os.path.isfile(path):
@@ -480,7 +524,7 @@ def do_restore_agy(path):
     status, _ = get_status(path)
     if status != "patched":
         warn("agy is not patched — skipping restore (backup may be a different build).")
-        if not confirmed("Restore from backup anyway?"):
+        if not (assume_yes or confirmed("Restore from backup anyway?")):
             hint("Restore cancelled.")
             return
 
@@ -488,7 +532,7 @@ def do_restore_agy(path):
         err("Binary is locked — close Antigravity CLI first.")
         return
 
-    if not confirmed("Restore agy from backup?"):
+    if not (assume_yes or confirmed("Restore agy from backup?")):
         hint("Restore cancelled.")
         return
 

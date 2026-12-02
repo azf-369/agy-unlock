@@ -57,6 +57,23 @@ def _posix_candidate_dirs():
     return [p for p in out if p and os.path.isdir(p)]
 
 
+def _binary_names():
+    """Имена бинаря CLI: agy, а также antigravity — именно так его кладёт
+    расширение Google Antigravity для VS Code и автообновление CLI."""
+    return ("agy.exe", "antigravity.exe") if os.name == "nt" else ("agy", "antigravity")
+
+
+def _downloaded_dirs():
+    """Каталоги, куда CLI и расширение VS Code скачивают бинарь, не добавляя его в PATH
+    (~/.gemini/bin, ~/.gemini/antigravity-cli/bin). Без них discovery не видит
+    единственную установленную копию CLI и печатает «not found»."""
+    home = os.path.expanduser("~")
+    return [
+        os.path.join(home, ".gemini", "bin"),
+        os.path.join(home, ".gemini", "antigravity-cli", "bin"),
+    ]
+
+
 def _win_find():
     cands = []
     w = shutil.which("agy")
@@ -68,6 +85,11 @@ def _win_find():
         cands += glob.glob(os.path.join(root, "agy", "bin", "agy.exe"))
         cands += glob.glob(os.path.join(root, "agy", "*", "bin", "agy.exe"))  # scoop version dirs
         cands += glob.glob(os.path.join(root, "agy*", "agy.exe"))
+    for d in _downloaded_dirs():
+        for name in _binary_names():
+            p = os.path.join(d, name)
+            if os.path.isfile(p):
+                cands.append(p)
     return _dedup_newest(cands)
 
 
@@ -81,6 +103,11 @@ def _posix_find():
         cands.append(w)
     for root in _posix_candidate_dirs():
         cands += glob.glob(os.path.join(root, "agy"))
+    for d in _downloaded_dirs():
+        for name in _binary_names():
+            p = os.path.join(d, name)
+            if os.path.isfile(p):
+                cands.append(p)
     return _dedup_newest(cands)
 
 
@@ -107,15 +134,17 @@ def resolve_agy_path(raw_path):
 
     if os.path.isfile(resolved):
         name = os.path.basename(resolved).lower()
-        if name in ("agy", "agy.exe"):
+        if name in _binary_names():
             return resolved
         # Произвольный файл — принимаем как есть (пользователь лучше знает)
         return resolved
 
     if os.path.isdir(resolved):
         # Поиск внутри указанного каталога (включая bin/ и scoop-подобные version/)
-        patterns = (["agy.exe", os.path.join("bin", "agy.exe")] if os.name == "nt"
-                    else ["agy", os.path.join("bin", "agy")])
+        patterns = []
+        for name in _binary_names():
+            patterns.append(name)
+            patterns.append(os.path.join("bin", name))
         hits = []
         for pat in patterns:
             hits += glob.glob(os.path.join(resolved, pat))
