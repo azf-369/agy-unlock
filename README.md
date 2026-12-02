@@ -521,6 +521,43 @@ Antigravity CLI — отдельный Go-бинарь (`agy.exe` на Windows, 
 
 > **Примечание по платформам:** сигнатуры для x86-64 проверены под Windows и Intel macOS, для ARM64 — под Apple Silicon macOS. Discovery ищет бинарь кроссплатформенно (`PATH`, scoop на Windows, `/usr/local/bin`, `/opt/antigravity/bin`, `~/.local/bin` на POSIX). На Linux бинарь `agy` может быть скомпилирован иначе, и сигнатура может не совпасть — в этом случае патч честно сообщит об этом без модификации файла.
 
+### Вторая проверка в CLI 1.5.x (x64)
+
+Начиная с 1.5.x после экрана «Eligibility Check» остаётся вторая проверка — вердикт в обработчике результата авторизации (`server_oauth.go`, в логе строка `Account ineligible: %s`). Она компилируется в другую форму: результат приходит в `rcx`, а не в `rax`:
+
+```asm
+test rax,rax          ; jne other
+test rcx,rcx          ; je ok
+cmp byte[rcx+8],0     ; jne ok
+<сборка ошибки "Account ineligible">
+```
+
+Патчер заменяет `cmp byte[rcx+8],0` на `test rcx,rcx ; nop`: `rcx` здесь гарантированно не NULL (иначе сработал бы предыдущий `je`), поэтому `jne` всегда уводит в ветку `ok`. Гейт объявлен как `CLI_GATE_X64_AUTH` и зарегистрирован через `OptionalGate`: в сборках, где второй сигнатуры нет, патч ведёт себя как раньше (ничего не ломается). Сигнатура уникальна в 1.5.21 x64 — проверено на оригинале и на уже пропатченном файле.
+
+### CLI и Antigravity IDE используют один бинарь
+
+Расширение `agy` внутри Antigravity IDE запускает тот же файл:
+
+```text
+"%USERPROFILE%\.gemini\bin\agy.exe" --hub --hub-port=<port> --app_data_dir=antigravity
+```
+
+Поэтому достаточно пропатчить **один** бинарь: и CLI, и бэкенд IDE получают исправленную проверку. Патч `main.js` (isGoogleInternal) при этом остаётся нужным для самой IDE, но экран «Sorry, this account is ineligible to use Antigravity» приходит из бэкенда (поле `failureDetails.case = "ineligible"`), а не из `main.js`.
+
+### Неинтерактивный режим (автоматизация и тесты)
+
+```bash
+python source/patcher/automation.py status  --target agy
+python source/patcher/automation.py patch   --target agy --yes
+python source/patcher/automation.py restore --target agy --yes
+
+python source/patcher/automation.py status  --target ide
+python source/patcher/automation.py patch   --target ide --path "D:\Software\Antigravity IDE" --yes
+python source/patcher/automation.py restore --target ide --yes
+```
+
+`--yes` включает `assume_yes` в `do_patch_agy` / `do_restore_agy` и `do_patch` / `do_restore` (IDE): подтверждения считаются согласием, поведение интерактивного меню не меняется. Desktop/Manager в `automation.py` намеренно не включён — его патч остаётся только в интерактивном меню.
+
 ### Патч для расширения Google Antigravity (VS Code)
 
 > **⚠️ Важно:** для корректного патча VS Code расширения (`PATCH → 4`) нужен установленный и уже запатченный Antigravity 2.0 (`PATCH → 2` — патч `language_server`). Сначала установите Antigravity 2.0, примените к нему патч, и только потом патчите расширение `google.google-antigravity` в VS Code.
@@ -598,6 +635,8 @@ const isChannelChanged = false;
 3. Стандартные каталоги:
    - **Windows:** `%LOCALAPPDATA%`, `%PROGRAMFILES%`, `%PROGRAMFILES(X86)%`, `%ProgramData%`, `%APPDATA%` (+ подпапки `Programs`), scoop (`%USERPROFILE%\scoop\apps`, `%SCOOP%\apps`). Шаблоны: `agy/bin/agy.exe`, `agy/*/bin/agy.exe` (scoop version-dirs), `agy*/agy.exe`.
    - **Linux/macOS:** `/usr/local/bin`, `/usr/bin`, `/opt/antigravity/bin`, `/opt/antigravity`, `~/.local/bin`, `~/bin`.
+
+4. `~/.gemini/bin` и `~/.gemini/antigravity-cli/bin` — сюда бинарь кладёт расширение Google Antigravity для VS Code и автообновление CLI (`agy.exe` либо `antigravity.exe`). В `PATH` этот каталог не попадает, поэтому без явной проверки патчер его пропускал.
 
 Если найдено несколько копий (например, scoop с несколькими версиями), выбирается самая свежая по mtime.
 
