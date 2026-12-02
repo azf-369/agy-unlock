@@ -2,6 +2,61 @@
 > non-interactive entry were added in this fork. See `NOTICE` and `CHANGELOG.md`.
 > Upstream © AvenCores, GPL-3.0.
 
+## This fork (English summary)
+
+Fork of [AvenCores/open-antigravity-patcher](https://github.com/AvenCores/open-antigravity-patcher).
+Focus: make the **Antigravity CLI (`agy`)** work where the account is reported
+as ineligible.
+
+### Support matrix
+
+| Target | Status | Notes |
+|---|---|---|
+| CLI `agy` | **supported** | tested with 1.5.21 x64 on Windows 11 |
+| Antigravity Desktop (`language_server`) | upstream, as-is | this fork does not change `manager/*`; apply at your own risk |
+| Antigravity IDE (`main.js`) | **unsupported** | patched, but the ineligible screen persists on 2.9.0 |
+| VS Code extension | upstream, as-is | unchanged |
+
+### Quick start (CLI)
+
+Requirements: Python 3.9+, a logged-in Antigravity CLI, and a proxy that can
+reach Google (the Go backend reads `HTTPS_PROXY`, never the Windows system proxy).
+
+```bash
+git clone <this-repository-url>
+cd <repository>
+python -m pip install -r source/requirements.txt
+
+python source/patcher/automation.py status --target agy
+python source/patcher/automation.py patch  --target agy --yes
+```
+
+Verify (with proxy variables exported):
+
+```bash
+agy models        # lists the available models
+agy -p "hi"       # one-shot answer, exit code 0
+```
+
+Restore:
+
+```bash
+python source/patcher/automation.py restore --target agy --yes
+```
+
+### Known limitations
+
+* The IDE screen "this account is ineligible" is not solved by this fork.
+* Server-side answers (`403 SUBSCRIPTION_REQUIRED`, `LOCATION_NOT_ELIGIBLE`,
+  HTTP 500) cannot be bypassed locally.
+* `agy` auto-updates overwrite the patch — re-run `patch` after an update.
+* Desktop patching needs admin rights, the app closed, and is out of scope for
+  the quick start.
+
+More: [docs/VERSIONS.md](docs/VERSIONS.md) ·
+[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) ·
+[docs/REPRODUCE.md](docs/REPRODUCE.md) · [NOTICE](NOTICE)
+
 <div align="center">
     <a href="https://www.youtube.com/@avencores/" target="_blank">
       <img src="https://github.com/user-attachments/assets/338bcd74-e3c3-4700-87ab-7985058bd17e" alt="YouTube" height="40">

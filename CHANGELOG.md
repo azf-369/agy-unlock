@@ -28,6 +28,14 @@ under GPL-3.0 (see LICENSE and NOTICE).
 - `README.md`: documented the 1.5.x second check, the shared CLI/IDE binary and
   the non-interactive entry.
 
+### Documentation
+- `docs/VERSIONS.md` — tested versions and gate signatures.
+- `docs/TROUBLESHOOTING.md` — failure modes (update overwrite, gate mismatch,
+  proxy variables, server-side 403/500, restore).
+- `docs/REPRODUCE.md` — clean-machine walkthrough, Desktop extra steps and
+  IDE "not supported" note.
+- `README.md` — English "This fork" section with support matrix and quick start.
+
 ### Known limitations
 - Antigravity IDE is **not supported**: the "this account is ineligible" screen
   still appears on 2.9.0 even with `main.js` patched and the backend patched.
