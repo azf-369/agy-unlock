@@ -1,3 +1,5 @@
+# Modified 2026-12-01: added OptionalGate, CLI_GATE_X64_AUTH and assume_yes
+# (GPL-3.0 section 5a; see NOTICE / CHANGELOG.md).
 import os
 import re
 import sys

@@ -1,3 +1,5 @@
+# Modified 2026-12-01: added downloaded-binary discovery paths and the
+# antigravity alias (GPL-3.0 section 5a; see NOTICE / CHANGELOG.md).
 import os
 import glob
 import shutil

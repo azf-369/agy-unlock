@@ -1,3 +1,5 @@
+# Modified 2026-12-01: added assume_yes for non-interactive use
+# (GPL-3.0 section 5a; see NOTICE / CHANGELOG.md).
 import os
 import sys
 import re

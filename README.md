@@ -1,3 +1,7 @@
+> **Modifications (2026-12-01, GPL-3.0 §5a):** CLI discovery, 1.5.x auth gate and
+> non-interactive entry were added in this fork. See `NOTICE` and `CHANGELOG.md`.
+> Upstream © AvenCores, GPL-3.0.
+
 <div align="center">
     <a href="https://www.youtube.com/@avencores/" target="_blank">
       <img src="https://github.com/user-attachments/assets/338bcd74-e3c3-4700-87ab-7985058bd17e" alt="YouTube" height="40">

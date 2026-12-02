@@ -1,0 +1,73 @@
+Open AG Patcher — NOTICE
+========================
+
+This repository is a fork of AvenCores/open-antigravity-patcher (upstream commit
+b59258f), licensed under the GNU General Public License v3.0. Original code is
+copyright © AvenCores and contributors; the full license text is in LICENSE.
+
+Upstream project:
+  https://github.com/AvenCores/open-antigravity-patcher
+
+Upstream credits a third-party project (MIT):
+  eligibility-antigravity-patcher by QNIX-Dev
+  https://github.com/QNIX-Dev/eligibility-antigravity-patcher
+  Integrations and changes based on that work retain the original copyright and
+  attribution, as stated in the upstream README ("Лицензия и атрибуция").
+
+
+Modifications since upstream b59258f
+------------------------------------
+Date: 2026-12-01. All modifications below are released under GPL-3.0 as part of
+this derivative work.
+
+1. source/patcher/agy/discovery.py
+   - probe ~/.gemini/bin and ~/.gemini/antigravity-cli/bin (where the VS Code
+     extension / CLI updater put the binary; not on PATH);
+   - accept the `antigravity(.exe)` alias in addition to `agy(.exe)`;
+   - resolve directories that contain either name.
+
+2. source/patcher/agy/patcher.py
+   - new OptionalGate (a gate that may be absent in older builds);
+   - new CLI_GATE_X64_AUTH for the CLI 1.5.x second eligibility check
+     (`cmp byte[rcx+8],0` -> `test rcx,rcx ; nop`, same length);
+   - `assume_yes` parameter in do_patch_agy / do_restore_agy.
+
+3. source/patcher/ide/patcher.py
+   - `assume_yes` parameter only; the upstream patch logic is unchanged.
+
+4. source/patcher/automation.py  [new]
+   - non-interactive `status` / `patch` / `restore` entry point.
+   - Desktop/Manager (`language_server`) is intentionally excluded.
+
+5. test-agy/test_discovery_patch.py  [new]
+   - discovery, gate match/miss, OptionalGate, backup/restore round-trip,
+     and a regression test that Antigravity Desktop files stay unchanged.
+
+6. README.md
+   - three added sections: the CLI 1.5.x second check, the fact that CLI and
+     Antigravity IDE share one binary, and non-interactive usage;
+   - one extra item in the CLI discovery list.
+
+Not modified: manager/* (Desktop language_server patch), vscode/*, cli.py,
+constants.py, utils/*, main.py, test-agy/test_cli_releases.py.
+
+
+Support status
+--------------
+* CLI (agy): supported. Verified on Windows x64 with agy 1.5.21.
+* Antigravity Desktop (language_server): upstream capability, kept as-is.
+  Applying it is at the user's own risk; nothing here changes its behaviour.
+* Antigravity IDE: EXPERIMENTAL / UNSUPPORTED. Patching main.js exists upstream
+  and is kept, but the "account is ineligible" screen observed on 2.9.0 is not
+  resolved. Do not rely on it.
+
+
+License
+-------
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, version 3.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See LICENSE for details.
