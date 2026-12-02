@@ -36,6 +36,10 @@ under GPL-3.0 (see LICENSE and NOTICE).
   IDE "not supported" note.
 - `README.md` — English "This fork" section with support matrix and quick start.
 
+- `README.md` rewritten as the concise English default; new
+  `README.zh-CN.md` mirrors it; the previous Russian README is archived
+  verbatim (with a note) as `docs/README.ru.md`.
+
 ### Known limitations
 - Antigravity IDE is **not supported**: the "this account is ineligible" screen
   still appears on 2.9.0 even with `main.js` patched and the backend patched.

@@ -32,3 +32,11 @@ only gate A is applied and behaviour is unchanged.
 If **gate A** is not found, the tool refuses to write and prints
 `gate signature not found (unsupported version?)`. Do not guess offsets —
 open an issue with the output of `agy --version` and `automation.py status`.
+
+## Known gaps
+
+- **arm64 builds are not covered.** Running the upstream `test_cli_releases.py`
+  against release 1.5.21 reports four failures (`agy_cli_linux_arm64`,
+  `agy_cli_linux_arm64_musl`, `agy_cli_mac_arm64`, `agy_cli_windows_arm64`:
+  `no gate matched`). All x64 archives matched. This fork patches and verifies
+  x64 only; CI runs the offline tests and skips the network release test.
